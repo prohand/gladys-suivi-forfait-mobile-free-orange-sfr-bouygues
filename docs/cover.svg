@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="534" viewBox="0 0 800 534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1f3d"/>
+      <stop offset="1" stop-color="#1d3f72"/>
+    </linearGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="0.6" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <circle cx="660" cy="90" r="190" fill="#ffffff" opacity="0.04"/>
+  <circle cx="120" cy="520" r="160" fill="#ffffff" opacity="0.04"/>
+
+  <!-- Smartphone with a data gauge -->
+  <g transform="translate(520 92)">
+    <rect x="0" y="0" width="200" height="360" rx="32" fill="#0b1426" stroke="#9fb4d9" stroke-width="6"/>
+    <rect x="16" y="40" width="168" height="290" rx="10" fill="#14284a"/>
+    <rect x="76" y="16" width="48" height="8" rx="4" fill="#9fb4d9"/>
+    <!-- gauge: track and 70 % arc -->
+    <path d="M 46 180 A 54 54 0 1 1 154 180" fill="none" stroke="#2b4675" stroke-width="16" stroke-linecap="round"/>
+    <path d="M 46 180 A 54 54 0 0 1 145 150" fill="none" stroke="url(#gauge)" stroke-width="16" stroke-linecap="round"/>
+    <text x="100" y="192" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="bold" fill="#ffffff">70%</text>
+    <!-- data bars -->
+    <rect x="40" y="222" width="120" height="12" rx="6" fill="#2b4675"/>
+    <rect x="40" y="222" width="84" height="12" rx="6" fill="#38bdf8"/>
+    <rect x="40" y="246" width="120" height="12" rx="6" fill="#2b4675"/>
+    <rect x="40" y="246" width="40" height="12" rx="6" fill="#a78bfa"/>
+    <!-- out-of-plan badge -->
+    <circle cx="160" cy="300" r="22" fill="#ef4444"/>
+    <text x="160" y="309" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">€</text>
+    <!-- signal bars -->
+    <rect x="36" y="300" width="8" height="12" rx="2" fill="#9fb4d9"/>
+    <rect x="50" y="292" width="8" height="20" rx="2" fill="#9fb4d9"/>
+    <rect x="64" y="284" width="8" height="28" rx="2" fill="#9fb4d9"/>
+    <rect x="78" y="276" width="8" height="36" rx="2" fill="#9fb4d9"/>
+  </g>
+
+  <!-- Title -->
+  <text x="60" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="62" font-weight="bold" fill="#ffffff">Suivi forfait</text>
+  <text x="60" y="262" font-family="DejaVu Sans, Arial, sans-serif" font-size="62" font-weight="bold" fill="#ffffff">mobile</text>
+  <text x="62" y="318" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#c7d6f0">Data restante · Hors forfait</text>
+
+  <!-- Operators, as plain colored labels -->
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="bold">
+    <rect x="60" y="370" width="82" height="40" rx="20" fill="#cd1e25"/>
+    <text x="101" y="397" text-anchor="middle" fill="#ffffff">Free</text>
+    <rect x="152" y="370" width="104" height="40" rx="20" fill="#ff7900"/>
+    <text x="204" y="397" text-anchor="middle" fill="#ffffff">Orange</text>
+    <rect x="266" y="370" width="72" height="40" rx="20" fill="#e2001a"/>
+    <text x="302" y="397" text-anchor="middle" fill="#ffffff">SFR</text>
+    <rect x="348" y="370" width="128" height="40" rx="20" fill="#009dcc"/>
+    <text x="412" y="397" text-anchor="middle" fill="#ffffff">Bouygues</text>
+  </g>
+
+  <text x="62" y="470" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#8ea6cf">Gladys Assistant</text>
+</svg>

@@ -26,6 +26,10 @@ once users can update.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+This integration handles the login and password of your operator's customer
+area: a leak of these credentials (logs, error messages, requests to another
+host than the operator's) is a vulnerability — please report it.
+
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
 the third-party services and APIs this integration talks to.

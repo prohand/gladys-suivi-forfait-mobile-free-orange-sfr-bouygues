@@ -7,10 +7,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
+import { registerHandlers } from '../src/app.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { WIDGETS } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
+import { ERROR_CODES } from '../src/operators/errors.js';
+import { OPERATOR_KEYS } from '../src/operators/index.js';
+import { TRIGGERS, USAGE_THRESHOLDS } from '../src/usage.js';
 
 const manifest = JSON.parse(
   await readFile(new URL('../gladys-assistant-integration.json', import.meta.url), 'utf8'),
@@ -29,8 +33,9 @@ const allFields = [
   ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
 ];
 
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+// Every scene trigger key the tracker fires.
+const SCENE_TRIGGER_KEYS = Object.values(TRIGGERS);
+const LANGUAGES = ['en', 'fr', 'de', 'es'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -57,13 +62,16 @@ function isAtLeast(version, required) {
   return true;
 }
 
-test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
+test('every manifest action has a registered handler', async () => {
+  const gladys = createFakeGladys();
+  registerHandlers(gladys, {
+    fetchUsageImpl: async () => {
+      throw new Error('no network in the tests');
+    },
+  });
   for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
+    const ack = await gladys.fake.action(action.key, {});
+    assert.doesNotMatch(String(ack.error), /not implemented/i, `"${action.key}" has no handler`);
   }
 });
 
@@ -82,7 +90,7 @@ test('declaring catalog categories requires Gladys >= 4.86.0', () => {
 
 test('declaring scene triggers, scene actions or widgets requires Gladys >= 5.1.0', () => {
   const declared = CAPABILITY_FIELDS.filter((field) => manifest[field] !== undefined);
-  assert.ok(declared.length > 0, 'the template demonstrates the capability fields');
+  assert.ok(declared.length > 0, 'the integration declares the capability fields');
   assert.ok(
     isAtLeast(minGladysVersion(), CAPABILITY_MIN_GLADYS_VERSION),
     `${declared.join(', ')} requires gladys_version >= 5.1.0, got "${manifest.gladys_version}"`,
@@ -135,7 +143,7 @@ test('config_schema defaults stay consistent with DEFAULT_CONFIG', () => {
 
 test('section fields are purely presentational', () => {
   const sections = manifest.config_schema.filter((f) => f.type === 'section');
-  assert.ok(sections.length > 0, 'the template demonstrates at least one section block');
+  assert.ok(sections.length > 0, 'the configuration opens with a section block');
   for (const section of sections) {
     // A section stores NO value: declaring `required`, `default` or
     // `placeholder` on it rejects the manifest, and its key must never leak
@@ -160,7 +168,7 @@ test('section fields are purely presentational', () => {
 
 test('dynamic selects declare a source and no static options', () => {
   const dynamicSelects = allFields.filter((f) => f.source !== undefined);
-  assert.ok(dynamicSelects.length > 0, 'the template demonstrates a dynamic select');
+  assert.ok(dynamicSelects.length > 0, 'the scene triggers filter on the line device');
   for (const field of dynamicSelects) {
     assert.equal(field.source, 'devices', 'the only core-defined source in V1 is "devices"');
     assert.equal(
@@ -196,9 +204,75 @@ test('the catalog description holds 10 to 100 characters per language', () => {
 test('field placeholders are multi-language objects', () => {
   // Like `label` and `description`: a plain string rejects the manifest.
   const withPlaceholder = allFields.filter((f) => f.placeholder !== undefined);
-  assert.ok(withPlaceholder.length > 0, 'the template demonstrates a placeholder');
+  assert.ok(withPlaceholder.length > 0, 'the configuration shows placeholders');
   for (const field of withPlaceholder) {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
   }
+});
+
+// Every multi-language object of the manifest: `label`, `description`,
+// `placeholder`, at any depth.
+function* multiLanguageTexts(node, path = 'manifest') {
+  if (Array.isArray(node)) {
+    for (const [index, item] of node.entries()) {
+      yield* multiLanguageTexts(item, `${path}[${index}]`);
+    }
+    return;
+  }
+  if (node && typeof node === 'object') {
+    for (const [key, value] of Object.entries(node)) {
+      if (['label', 'description', 'placeholder'].includes(key)) {
+        yield { path: `${path}.${key}`, value };
+      } else {
+        yield* multiLanguageTexts(value, `${path}.${key}`);
+      }
+    }
+  }
+}
+
+test('every manifest text is written in English, French, German and Spanish', () => {
+  for (const { path, value } of multiLanguageTexts(manifest)) {
+    assert.equal(typeof value, 'object', `${path} must be a multi-language object`);
+    for (const language of LANGUAGES) {
+      assert.ok(value[language]?.trim(), `${path}.${language} is missing`);
+    }
+  }
+});
+
+test('the integration reads a cloud service, in France only', () => {
+  assert.deepEqual(manifest.transports, ['cloud']);
+  assert.deepEqual(manifest.countries, ['FR']);
+  assert.ok(
+    isAtLeast(minGladysVersion(), [5, 3, 0]),
+    `countries requires gladys_version >= 5.3.0, got "${manifest.gladys_version}"`,
+  );
+});
+
+test('the operator options are the operators the code supports', () => {
+  const field = manifest.config_schema.find((f) => f.key === 'operator');
+  assert.deepEqual(
+    field.options.map((option) => option.value),
+    OPERATOR_KEYS,
+  );
+});
+
+test('the scene trigger filters list the values the code fires', () => {
+  const threshold = manifest.scene_triggers
+    .find((t) => t.key === TRIGGERS.THRESHOLD)
+    .fields.find((f) => f.key === 'threshold');
+  assert.deepEqual(
+    threshold.options.map((option) => option.value),
+    USAGE_THRESHOLDS.map(String),
+  );
+  const reason = manifest.scene_triggers
+    .find((t) => t.key === TRIGGERS.FAILED)
+    .fields.find((f) => f.key === 'reason');
+  // NOT_CONFIGURED never reaches the trigger: nothing is read without a config.
+  assert.deepEqual(
+    reason.options.map((option) => option.value).sort(),
+    Object.values(ERROR_CODES)
+      .filter((code) => code !== ERROR_CODES.NOT_CONFIGURED)
+      .sort(),
+  );
 });
