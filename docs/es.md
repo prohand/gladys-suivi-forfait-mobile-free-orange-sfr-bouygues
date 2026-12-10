@@ -1,21 +1,71 @@
 # Suivi forfait mobile
 
-Integración de Suivi forfait mobile (Free, Orange, SFR, Bouygues) para Gladys Assistant.
+Siga en Gladys el consumo de su tarifa móvil: datos usados y restantes, importe fuera de tarifa, días hasta la renovación. La integración inicia sesión en el área de cliente de su operador (Free Mobile, Orange, SFR, Bouygues Telecom) como lo hace su navegador y lee la página de consumo.
+
+> **No oficial.** Ningún operador publica una API para estas cifras. Si el operador cambia su página, añade un captcha o pide un código de confirmación por SMS, la lectura se detiene y Gladys muestra el motivo.
+
+## Operadores
+
+| Operador         | Inicio de sesión                    | Estado                                                |
+| ---------------- | ----------------------------------- | ----------------------------------------------------- |
+| Free Mobile      | formulario del área de cliente      | compatible                                            |
+| SFR              | formulario de acceso SFR (CAS)      | compatible, salvo cuando SFR pide un captcha          |
+| Orange           | API de acceso de login.orange.fr    | experimental: la página de consumo puede ser ilegible |
+| Bouygues Telecom | página de acceso solo en JavaScript | aún no compatible: la integración lo indica           |
+
+Estos inicios de sesión se escribieron a partir de las páginas públicas de los operadores, sin una cuenta real para probarlos: sus comentarios (éxito o mensaje de error) son bienvenidos en las issues.
 
 ## Instalación
 
 1. En Gladys, abra **Integraciones** y luego la tienda de integraciones externas.
 2. Busque **Suivi forfait mobile** y haga clic en **Instalar**.
-3. Espere a que el contenedor arranque: la integración aparece en la lista.
+3. Espere a que arranque el contenedor: la integración aparece en la lista.
 
 ## Configuración
 
-Abra la pestaña **Configuración** de la integración y rellene los campos solicitados. Cada campo se explica directamente en la pantalla. Guarde: la integración se conecta y muestra su estado.
+En la pestaña **Configuración** de la integración:
 
-## Uso
+- **Operador**: Free Mobile, Orange, SFR o Bouygues Telecom.
+- **Número de teléfono**: la línea a seguir (`06 12 34 56 78`, `+33 6…`). Identifica la línea en Gladys: una nueva contraseña o un cambio de operador conserva el mismo dispositivo y su historial.
+- **Usuario** y **contraseña** del área de cliente (Free Mobile: el usuario de 8 cifras).
+- **Nombre de la línea** (opcional): el nombre del dispositivo, por defecto el operador y el número.
+- **Intervalo de actualización**: en minutos, 60 por defecto, 15 como mínimo. Cada lectura es un inicio de sesión: los operadores bloquean las cuentas que se conectan demasiado a menudo.
 
-Los dispositivos encontrados por la integración aparecen en Gladys. Puede añadirlos a sus paneles y usarlos en sus escenas.
+Guarde: la integración lee la línea enseguida. El botón **Probar la conexión** muestra las cifras leídas o el motivo del fallo.
+
+Para proteger su cuenta, una contraseña rechazada detiene las lecturas automáticas hasta el próximo cambio de configuración. Un error de red se reintenta en la siguiente actualización, nunca cada minuto.
+
+## Dispositivo
+
+En la pestaña **Descubrimiento**, añada la línea. Sus funciones, todas con historial:
+
+- **Datos usados** (GB);
+- **Datos restantes** (GB), ausentes en una tarifa ilimitada;
+- **Datos incluidos** (GB);
+- **Fuera de tarifa** (€);
+- **Días hasta la renovación**, cuando la página indica el periodo.
+
+## Escenas y paneles
+
+**Disparadores** (en una escena, «Cuando…»):
+
+- **Umbral de consumo de datos alcanzado**: la línea consumió el 50, 75, 90 o 100 % de sus datos. Filtre por umbral; variables: umbral, porcentaje, datos usados y restantes.
+- **Nuevos cargos fuera de tarifa**: el importe fuera de tarifa subió. Variables: total y aumento en €.
+- **Tarifa renovada**: empieza un nuevo periodo, el contador vuelve a cero. Variable: datos incluidos.
+- **Error de actualización**: no se pudo leer el área de cliente. Filtre por motivo (acceso rechazado, captcha, código de confirmación, inicio de sesión no compatible, página de consumo ilegible, web inaccesible).
+
+Los disparadores comparan cada lectura automática con la anterior: un evento por umbral superado, ninguno al reiniciar la integración.
+
+**Acción** (en una escena, «Hacer…»):
+
+- **Leer el consumo móvil**: lee el área de cliente ahora y pasa a las acciones siguientes los datos usados, restantes, incluidos, el porcentaje, el importe fuera de tarifa y los días hasta la renovación. Ejemplo: cada lunes, enviar un mensaje con los datos restantes.
+
+**Widget** de panel **Consumo de la tarifa móvil**: indicador de los datos usados, datos restantes, fuera de tarifa, días hasta la renovación, línea, operador, hora de la última lectura, estado de la conexión y un botón **Actualizar**.
+
+## Privacidad
+
+La contraseña permanece en la configuración de Gladys y solo se envía a la web de su operador, por HTTPS. Nunca aparece en los registros. No se escribe nada en disco.
 
 ## Ayuda
 
-¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra un issue en el [repositorio de GitHub](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues).
+¿Una pregunta o un problema? Pregunte en el [foro de la comunidad Gladys](https://community.gladysassistant.com) o abra una issue en el [repositorio de GitHub](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues). Indique el operador y el mensaje mostrado, nunca sus credenciales.

@@ -2,72 +2,105 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { registerHandlers } from '../src/app.js';
+import { ERROR_CODES, UsageError } from '../src/operators/errors.js';
+import { LINE_USAGE_ACTIONS, LINE_USAGE_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const USER_CONFIG = {
+  operator: 'sfr',
+  phone_number: '06 12 34 56 78',
+  login: 'me@example.com',
+  password: 's3cret',
+};
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+async function start(answers, config = USER_CONFIG) {
+  const gladys = createFakeGladys({ config });
+  registerHandlers(gladys, {
+    now: () => new Date('2026-11-20T10:00:00Z'),
+    fetchUsageImpl: async () => {
+      const answer = answers.shift();
+      if (answer instanceof Error) {
+        throw answer;
+      }
+      return { outOfPlanEur: 0, renewalDate: '2026-12-05', ...answer };
+    },
+  });
+  await gladys.connect();
+  return gladys;
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
+const getContent = async (gladys, language = 'en') => {
+  const ack = await gladys.fake.widgetGet(LINE_USAGE_WIDGET, { language });
+  assert.equal(ack.success, true);
+  return ack.data.content;
+};
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
+test('the line_usage content is rendered exactly as sent, in every state', async () => {
+  const limited = await start([{ dataUsedGb: 80, dataAllowanceGb: 100, outOfPlanEur: 3 }]);
+  const unlimited = await start([{ dataUsedGb: 230, dataAllowanceGb: null, renewalDate: null }]);
+  const failing = await start([new UsageError(ERROR_CODES.CAPTCHA)]);
+  const empty = await start([], {});
+  for (const gladys of [limited, unlimited, failing, empty]) {
+    for (const language of ['en', 'fr', 'de', 'es']) {
+      // [] = nothing the core would drop, truncate or trim to the budget.
+      assert.deepEqual(validateWidgetContent(await getContent(gladys, language)), []);
+    }
   }
 });
 
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('the content shows the share used, what is left and the out-of-plan charges', async () => {
+  const gladys = await start([{ dataUsedGb: 80, dataAllowanceGb: 100, outOfPlanEur: 3 }]);
+  const content = await getContent(gladys, 'fr');
+  const gauge = content.components.find((component) => component.type === 'gauge');
+  assert.equal(gauge.value, 80);
+  assert.equal(gauge.color, 'warning');
+  const values = content.components.filter((component) => component.type === 'value');
+  assert.deepEqual(
+    values.map((tile) => [tile.value, tile.unit]),
+    [
+      ['20', 'Go'],
+      [3, '€'],
+      [15, { en: 'days', fr: 'jours', de: 'Tage', es: 'días' }],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const status = content.components.find((component) => component.type === 'status');
+  assert.ok(status.items.some((item) => item.value === 'SFR'));
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
+test('a failing read shows its reason in the status list', async () => {
+  const gladys = await start([new UsageError(ERROR_CODES.CAPTCHA)]);
+  const content = await getContent(gladys);
+  const status = content.components.find((component) => component.type === 'status');
+  const connection = status.items.at(-1);
+  assert.equal(connection.color, 'danger');
+  assert.equal(connection.value.en, 'Blocked by a captcha');
+});
+
+test('the refresh button reads the line and answers a short toast', async () => {
+  const gladys = await start([
+    { dataUsedGb: 10, dataAllowanceGb: 100 },
+    { dataUsedGb: 11, dataAllowanceGb: 100 },
+  ]);
+  const button = (await getContent(gladys)).components.find((c) => c.type === 'button');
+  assert.equal(button.action.key, LINE_USAGE_ACTIONS.REFRESH);
+  const ack = await gladys.fake.widgetAction(LINE_USAGE_WIDGET, button.action.key, {}, {});
+  assert.equal(ack.success, true);
+  for (const language of ['en', 'fr', 'de', 'es']) {
+    assert.ok(ack.data.message[language].length <= 200, `${language}: toasts are capped at 200`);
   }
+  assert.match(ack.data.message.en, /^11 GB used of 100 GB/);
 });
 
 test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
+  const gladys = await start([{ dataUsedGb: 1, dataAllowanceGb: 10 }]);
+  const ack = await gladys.fake.widgetAction(LINE_USAGE_WIDGET, 'unknown', {}, {});
+  assert.equal(ack.success, false);
+  assert.match(ack.error, /Unknown widget action/);
+});
+
+test('every read nudges the widget', async () => {
+  const gladys = await start([{ dataUsedGb: 1, dataAllowanceGb: 10 }]);
+  assert.ok(gladys.fake.widgetRefreshes.includes(LINE_USAGE_WIDGET));
 });
 
 test('refreshWidgets nudges every widget', () => {

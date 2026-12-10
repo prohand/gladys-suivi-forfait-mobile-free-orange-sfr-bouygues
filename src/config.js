@@ -13,33 +13,72 @@
 // Defaults: they MUST stay consistent with the `default` values declared in the
 // `config_schema` of the manifest.
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  operator: 'free', // 'free' | 'orange' | 'sfr' | 'bouygues'
+  phone_number: '',
+  login: '',
+  password: '',
+  line_name: '',
+  // Minutes between two reads of the customer area. Each read is a full
+  // login: keep it slow, operators lock accounts that log in too often.
+  refresh_interval: 60,
 };
+
+export const MIN_REFRESH_INTERVAL = 15;
+export const MAX_REFRESH_INTERVAL = 1440;
+
+/**
+ * Turn a French phone number, typed in any usual form, into its international
+ * digits: "06 12 34 56 78", "+33 6 12 34 56 78" and "0033612345678" all give
+ * "33612345678". Returns '' when the value does not look like a number.
+ * @param {unknown} value
+ */
+export function normalizePhoneNumber(value) {
+  const digits = String(value ?? '').replace(/[^\d+]/g, '');
+  let international = digits.replace(/^\+/, '').replace(/^00/, '');
+  if (/^0\d{9}$/.test(digits)) {
+    international = `33${digits.slice(1)}`;
+  }
+  return /^\d{8,15}$/.test(international) ? international : '';
+}
+
+/**
+ * Display form of an international number: "33612345678" → "06 12 34 56 78".
+ * @param {string} international
+ */
+export function formatPhoneNumber(international) {
+  if (/^33\d{9}$/.test(international)) {
+    return `0${international.slice(2)}`.replace(/(\d{2})(?=\d)/g, '$1 ');
+  }
+  return international ? `+${international}` : '';
+}
+
+const trimmed = (value) => (typeof value === 'string' ? value.trim() : '');
 
 /**
  * Merge the user config with the defaults.
  * @param {Record<string, unknown>} raw config returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const interval = Number(raw.refresh_interval ?? DEFAULT_CONFIG.refresh_interval);
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    operator: trimmed(raw.operator) || DEFAULT_CONFIG.operator,
+    phone_number: normalizePhoneNumber(raw.phone_number),
+    login: trimmed(raw.login),
+    // A password is kept as typed: leading spaces may be part of it.
+    password: typeof raw.password === 'string' ? raw.password : '',
+    line_name: trimmed(raw.line_name),
+    refresh_interval: Number.isFinite(interval)
+      ? Math.min(MAX_REFRESH_INTERVAL, Math.max(MIN_REFRESH_INTERVAL, interval))
+      : DEFAULT_CONFIG.refresh_interval,
   };
+}
+
+/**
+ * True when the config holds everything a refresh needs.
+ * @param {ReturnType<typeof normalizeConfig>} config
+ */
+export function isConfigured(config) {
+  return Boolean(config.phone_number && config.login && config.password);
 }

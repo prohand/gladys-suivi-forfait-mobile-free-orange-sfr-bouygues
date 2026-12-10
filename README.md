@@ -4,9 +4,11 @@ Data restante et hors forfait (non officiel)
 
 _Intégration Suivi forfait mobile (Free, Orange, SFR, Bouygues) pour Gladys Assistant._
 
+Follows a French mobile line in Gladys: data used and left, out-of-plan charges and days before renewal, read from the operator's customer area (unofficial). Scene triggers on usage thresholds, out-of-plan charges, renewals and failures; a scene action to read the usage; a dashboard widget.
+
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues).
+> Status: first version. Free Mobile and SFR logins follow their public login forms, Orange its login API (experimental), Bouygues Telecom is not supported yet; none could be tried on a real account yet. Follow the progress in the [issues](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues).
 
 ## Install
 

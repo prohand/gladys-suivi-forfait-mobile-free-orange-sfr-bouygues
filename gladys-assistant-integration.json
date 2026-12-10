@@ -3,177 +3,562 @@
   "type": "device",
   "name": "Suivi forfait mobile",
   "description": {
-    "en": "Data restante et hors forfait (non officiel)",
-    "fr": "Intégration Suivi forfait mobile (Free, Orange, SFR, Bouygues) pour Gladys Assistant.",
-    "de": "Suivi forfait mobile (Free, Orange, SFR, Bouygues)-Integration für Gladys Assistant.",
-    "es": "Integración de Suivi forfait mobile (Free, Orange, SFR, Bouygues) para Gladys Assistant."
+    "en": "Track your mobile plan: data left and out-of-plan charges (Free, Orange, SFR, Bouygues).",
+    "fr": "Suivez votre forfait mobile : data restante et hors forfait (Free, Orange, SFR, Bouygues).",
+    "de": "Mobilfunktarif im Blick: Restdaten und Zusatzkosten (Free, Orange, SFR, Bouygues).",
+    "es": "Siga su tarifa móvil: datos restantes y fuera de tarifa (Free, Orange, SFR, Bouygues)."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/main/cover.png",
   "categories": ["network"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
+  "countries": ["FR"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your customer area",
+        "fr": "Votre espace client",
+        "de": "Ihr Kundenkonto",
+        "es": "Su área de cliente"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The integration signs in to your operator's customer area like your browser does, and reads the usage page. Unofficial: use the login and password of that customer area. A captcha or a confirmation code sent by SMS blocks the automatic login.",
+        "fr": "L'intégration se connecte à l'espace client de votre opérateur comme votre navigateur, et lit la page de consommation. Non officiel : utilisez l'identifiant et le mot de passe de cet espace client. Un captcha ou un code de confirmation envoyé par SMS bloque la connexion automatique.",
+        "de": "Die Integration meldet sich wie Ihr Browser im Kundenkonto Ihres Anbieters an und liest die Verbrauchsseite. Inoffiziell: Verwenden Sie Kennung und Passwort dieses Kundenkontos. Ein Captcha oder ein per SMS gesendeter Bestätigungscode blockiert die automatische Anmeldung.",
+        "es": "La integración inicia sesión en el área de cliente de su operador como su navegador y lee la página de consumo. No oficial: use el usuario y la contraseña de esa área de cliente. Un captcha o un código de confirmación enviado por SMS bloquea el inicio de sesión automático."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://mobile.free.fr/account/v2/consommation-mobile",
+          "label": {
+            "en": "Free Mobile customer area",
+            "fr": "Espace abonné Free Mobile",
+            "de": "Free Mobile Kundenkonto",
+            "es": "Área de cliente Free Mobile"
+          }
+        },
+        {
+          "url": "https://espace-client.orange.fr/consommation",
+          "label": {
+            "en": "Orange customer area",
+            "fr": "Espace client Orange",
+            "de": "Orange Kundenkonto",
+            "es": "Área de cliente Orange"
+          }
+        },
+        {
+          "url": "https://www.sfr.fr/routage/conso-mobile",
+          "label": {
+            "en": "SFR customer area",
+            "fr": "Espace client SFR",
+            "de": "SFR Kundenkonto",
+            "es": "Área de cliente SFR"
+          }
+        },
+        {
+          "url": "https://www.bouyguestelecom.fr/mon-compte/suivi-conso",
+          "label": {
+            "en": "Bouygues Telecom customer area",
+            "fr": "Espace client Bouygues Telecom",
+            "de": "Bouygues Telecom Kundenkonto",
+            "es": "Área de cliente Bouygues Telecom"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "operator",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": { "en": "Operator", "fr": "Opérateur", "de": "Anbieter", "es": "Operador" },
+      "required": true,
+      "default": "free",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "free",
+          "label": {
+            "en": "Free Mobile",
+            "fr": "Free Mobile",
+            "de": "Free Mobile",
+            "es": "Free Mobile"
+          }
+        },
+        {
+          "value": "orange",
+          "label": { "en": "Orange", "fr": "Orange", "de": "Orange", "es": "Orange" }
+        },
+        { "value": "sfr", "label": { "en": "SFR", "fr": "SFR", "de": "SFR", "es": "SFR" } },
+        {
+          "value": "bouygues",
+          "label": {
+            "en": "Bouygues Telecom",
+            "fr": "Bouygues Telecom",
+            "de": "Bouygues Telecom",
+            "es": "Bouygues Telecom"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "phone_number",
+      "type": "string",
+      "label": {
+        "en": "Phone number",
+        "fr": "Numéro de la ligne",
+        "de": "Rufnummer",
+        "es": "Número de teléfono"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "The number of the line to follow. It identifies the line in Gladys.",
+        "fr": "Le numéro de la ligne à suivre. Il identifie la ligne dans Gladys.",
+        "de": "Die Nummer der zu verfolgenden Leitung. Sie kennzeichnet die Leitung in Gladys.",
+        "es": "El número de la línea a seguir. Identifica la línea en Gladys."
+      },
+      "placeholder": {
+        "en": "e.g. 06 12 34 56 78",
+        "fr": "ex. 06 12 34 56 78",
+        "de": "z. B. 06 12 34 56 78",
+        "es": "p. ej. 06 12 34 56 78"
+      },
+      "required": true
+    },
+    {
+      "key": "login",
+      "type": "string",
+      "label": {
+        "en": "Customer area login",
+        "fr": "Identifiant de l'espace client",
+        "de": "Kennung des Kundenkontos",
+        "es": "Usuario del área de cliente"
+      },
+      "description": {
+        "en": "Free Mobile: the 8-digit login. Orange, SFR, Bouygues: the e-mail address or number you sign in with.",
+        "fr": "Free Mobile : l'identifiant à 8 chiffres. Orange, SFR, Bouygues : l'adresse e-mail ou le numéro de connexion.",
+        "de": "Free Mobile: die 8-stellige Kennung. Orange, SFR, Bouygues: die E-Mail-Adresse oder Nummer der Anmeldung.",
+        "es": "Free Mobile: el usuario de 8 cifras. Orange, SFR, Bouygues: el correo o el número con el que inicia sesión."
+      },
+      "placeholder": {
+        "en": "e.g. 12345678",
+        "fr": "ex. 12345678",
+        "de": "z. B. 12345678",
+        "es": "p. ej. 12345678"
+      },
+      "required": true
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Customer area password",
+        "fr": "Mot de passe de l'espace client",
+        "de": "Passwort des Kundenkontos",
+        "es": "Contraseña del área de cliente"
+      },
+      "required": true
+    },
+    {
+      "key": "line_name",
+      "type": "string",
+      "label": {
+        "en": "Line name",
+        "fr": "Nom de la ligne",
+        "de": "Name der Leitung",
+        "es": "Nombre de la línea"
+      },
+      "description": {
+        "en": "Optional: the name of the device in Gladys. By default, the operator and the number.",
+        "fr": "Facultatif : le nom de l'appareil dans Gladys. Par défaut, l'opérateur et le numéro.",
+        "de": "Optional: der Name des Geräts in Gladys. Standardmäßig Anbieter und Nummer.",
+        "es": "Opcional: el nombre del dispositivo en Gladys. Por defecto, el operador y el número."
+      },
+      "placeholder": {
+        "en": "e.g. Marie's phone",
+        "fr": "ex. Téléphone de Marie",
+        "de": "z. B. Maries Handy",
+        "es": "p. ej. Teléfono de María"
+      },
+      "required": false
+    },
+    {
+      "key": "refresh_interval",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (minutes)",
+        "fr": "Intervalle de rafraîchissement (minutes)",
+        "de": "Aktualisierungsintervall (Minuten)",
+        "es": "Intervalo de actualización (minutos)"
+      },
+      "description": {
+        "en": "Each refresh is a login to the customer area: 15 minutes minimum, one hour recommended.",
+        "fr": "Chaque rafraîchissement est une connexion à l'espace client : 15 minutes minimum, une heure conseillée.",
+        "de": "Jede Aktualisierung ist eine Anmeldung im Kundenkonto: mindestens 15 Minuten, eine Stunde empfohlen.",
+        "es": "Cada actualización es un inicio de sesión: 15 minutos como mínimo, una hora recomendada."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 60,
+      "min": 15,
+      "max": 1440
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "usage_threshold_reached",
+      "label": {
+        "en": "Data usage threshold reached",
+        "fr": "Seuil de consommation data atteint",
+        "de": "Datenverbrauchsschwelle erreicht",
+        "es": "Umbral de consumo de datos alcanzado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The line has used 50, 75, 90 or 100 % of its data allowance.",
+        "fr": "La ligne a consommé 50, 75, 90 ou 100 % de son enveloppe data.",
+        "de": "Die Leitung hat 50, 75, 90 oder 100 % ihres Datenvolumens verbraucht.",
+        "es": "La línea ha consumido el 50, 75, 90 o 100 % de sus datos."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
         },
         {
-          "key": "target",
+          "key": "threshold",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": { "en": "Threshold", "fr": "Seuil", "de": "Schwelle", "es": "Umbral" },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            { "value": "50", "label": { "en": "50 %", "fr": "50 %", "de": "50 %", "es": "50 %" } },
+            { "value": "75", "label": { "en": "75 %", "fr": "75 %", "de": "75 %", "es": "75 %" } },
+            { "value": "90", "label": { "en": "90 %", "fr": "90 %", "de": "90 %", "es": "90 %" } },
+            {
+              "value": "100",
+              "label": {
+                "en": "100 % (allowance used up)",
+                "fr": "100 % (enveloppe épuisée)",
+                "de": "100 % (Volumen aufgebraucht)",
+                "es": "100 % (datos agotados)"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "threshold",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": { "en": "Threshold", "fr": "Seuil", "de": "Schwelle", "es": "Umbral" }
+        },
+        {
+          "key": "used_percent",
+          "type": "number",
+          "label": {
+            "en": "Data used (%)",
+            "fr": "Data consommée (%)",
+            "de": "Daten verbraucht (%)",
+            "es": "Datos usados (%)"
+          }
+        },
+        {
+          "key": "data_used_gb",
+          "type": "number",
+          "label": {
+            "en": "Data used (GB)",
+            "fr": "Data consommée (Go)",
+            "de": "Daten verbraucht (GB)",
+            "es": "Datos usados (GB)"
+          }
+        },
+        {
+          "key": "data_remaining_gb",
+          "type": "number",
+          "label": {
+            "en": "Data left (GB)",
+            "fr": "Data restante (Go)",
+            "de": "Restdaten (GB)",
+            "es": "Datos restantes (GB)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "out_of_plan_charges",
+      "label": {
+        "en": "New out-of-plan charges",
+        "fr": "Nouveau hors forfait",
+        "de": "Neue Zusatzkosten",
+        "es": "Nuevos cargos fuera de tarifa"
+      },
+      "description": {
+        "en": "The out-of-plan amount of the line went up since the previous reading.",
+        "fr": "Le montant hors forfait de la ligne a augmenté depuis la lecture précédente.",
+        "de": "Die Zusatzkosten der Leitung sind seit der letzten Abfrage gestiegen.",
+        "es": "El importe fuera de tarifa de la línea subió desde la lectura anterior."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "amount_eur",
+          "type": "number",
+          "label": {
+            "en": "Out-of-plan total (€)",
+            "fr": "Total hors forfait (€)",
+            "de": "Zusatzkosten gesamt (€)",
+            "es": "Total fuera de tarifa (€)"
+          }
+        },
+        {
+          "key": "increase_eur",
+          "type": "number",
+          "label": {
+            "en": "Increase (€)",
+            "fr": "Augmentation (€)",
+            "de": "Anstieg (€)",
+            "es": "Aumento (€)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "plan_renewed",
+      "label": {
+        "en": "Plan renewed",
+        "fr": "Forfait renouvelé",
+        "de": "Tarif erneuert",
+        "es": "Tarifa renovada"
+      },
+      "description": {
+        "en": "A new billing period started: the data counter went back to zero.",
+        "fr": "Une nouvelle période a commencé : le compteur data est revenu à zéro.",
+        "de": "Ein neuer Abrechnungszeitraum hat begonnen: der Datenzähler steht wieder auf null.",
+        "es": "Empezó un nuevo periodo: el contador de datos volvió a cero."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+        }
+      ],
+      "variables": [
+        {
+          "key": "data_allowance_gb",
+          "type": "number",
+          "label": {
+            "en": "Data allowance (GB)",
+            "fr": "Enveloppe data (Go)",
+            "de": "Datenvolumen (GB)",
+            "es": "Datos incluidos (GB)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "usage_update_failed",
+      "label": {
+        "en": "Usage update failed",
+        "fr": "Échec de la mise à jour",
+        "de": "Aktualisierung fehlgeschlagen",
+        "es": "Error de actualización"
+      },
+      "description": {
+        "en": "The customer area could not be read (refused login, captcha, page changed…).",
+        "fr": "L'espace client n'a pas pu être lu (identifiants refusés, captcha, page modifiée…).",
+        "de": "Das Kundenkonto konnte nicht gelesen werden (Anmeldung abgelehnt, Captcha, Seite geändert…).",
+        "es": "No se pudo leer el área de cliente (acceso rechazado, captcha, página cambiada…)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+        },
+        {
+          "key": "reason",
+          "type": "multi_select",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
+          "options": [
+            {
+              "value": "login_refused",
+              "label": {
+                "en": "Login refused",
+                "fr": "Identifiants refusés",
+                "de": "Anmeldung abgelehnt",
+                "es": "Acceso rechazado"
+              }
+            },
+            {
+              "value": "captcha",
+              "label": { "en": "Captcha", "fr": "Captcha", "de": "Captcha", "es": "Captcha" }
+            },
+            {
+              "value": "two_factor",
+              "label": {
+                "en": "Confirmation code asked",
+                "fr": "Code de confirmation demandé",
+                "de": "Bestätigungscode verlangt",
+                "es": "Código de confirmación"
+              }
+            },
+            {
+              "value": "unsupported_login",
+              "label": {
+                "en": "Login page not supported",
+                "fr": "Page de connexion non gérée",
+                "de": "Anmeldeseite nicht unterstützt",
+                "es": "Inicio de sesión no compatible"
+              }
+            },
+            {
+              "value": "parse_failed",
+              "label": {
+                "en": "Usage page unreadable",
+                "fr": "Page de consommation illisible",
+                "de": "Verbrauchsseite unlesbar",
+                "es": "Página de consumo ilegible"
+              }
+            },
+            {
+              "value": "network",
+              "label": {
+                "en": "Website unreachable",
+                "fr": "Site injoignable",
+                "de": "Website nicht erreichbar",
+                "es": "Web inaccesible"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_usage",
+      "label": {
+        "en": "Read the mobile usage",
+        "fr": "Lire la consommation mobile",
+        "de": "Mobilverbrauch abrufen",
+        "es": "Leer el consumo móvil"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Reads the customer area now and gives the figures to the next actions.",
+        "fr": "Lit l'espace client maintenant et transmet les chiffres aux actions suivantes.",
+        "de": "Liest das Kundenkonto jetzt und gibt die Werte an die folgenden Aktionen weiter.",
+        "es": "Lee el área de cliente ahora y pasa las cifras a las acciones siguientes."
+      },
+      "timeout_seconds": 90,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "data_used_gb",
+          "type": "number",
+          "label": {
+            "en": "Data used (GB)",
+            "fr": "Data consommée (Go)",
+            "de": "Daten verbraucht (GB)",
+            "es": "Datos usados (GB)"
+          }
+        },
+        {
+          "key": "data_remaining_gb",
+          "type": "number",
+          "label": {
+            "en": "Data left (GB)",
+            "fr": "Data restante (Go)",
+            "de": "Restdaten (GB)",
+            "es": "Datos restantes (GB)"
+          }
+        },
+        {
+          "key": "data_allowance_gb",
+          "type": "number",
+          "label": {
+            "en": "Data allowance (GB)",
+            "fr": "Enveloppe data (Go)",
+            "de": "Datenvolumen (GB)",
+            "es": "Datos incluidos (GB)"
+          }
+        },
+        {
+          "key": "used_percent",
+          "type": "number",
+          "label": {
+            "en": "Data used (%)",
+            "fr": "Data consommée (%)",
+            "de": "Daten verbraucht (%)",
+            "es": "Datos usados (%)"
+          }
+        },
+        {
+          "key": "out_of_plan_eur",
+          "type": "number",
+          "label": {
+            "en": "Out-of-plan charges (€)",
+            "fr": "Hors forfait (€)",
+            "de": "Zusatzkosten (€)",
+            "es": "Fuera de tarifa (€)"
+          }
+        },
+        {
+          "key": "days_until_renewal",
+          "type": "number",
+          "label": {
+            "en": "Days until renewal",
+            "fr": "Jours avant renouvellement",
+            "de": "Tage bis zur Erneuerung",
+            "es": "Días hasta la renovación"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "line_usage",
+      "label": {
+        "en": "Mobile plan usage",
+        "fr": "Consommation du forfait mobile",
+        "de": "Mobilfunkverbrauch",
+        "es": "Consumo de la tarifa móvil"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Data used and left, out-of-plan charges, renewal and a refresh button.",
+        "fr": "Data consommée et restante, hors forfait, renouvellement et bouton d'actualisation.",
+        "de": "Verbrauchte und restliche Daten, Zusatzkosten, Erneuerung und Aktualisieren-Knopf.",
+        "es": "Datos usados y restantes, fuera de tarifa, renovación y botón de actualizar."
+      },
+      "icon": "smartphone",
+      "action_timeout_seconds": 90
     }
   ]
 }
