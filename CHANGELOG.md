@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Added
 
 - First version of the Suivi forfait mobile integration, created from the Gladys JavaScript template.
@@ -32,4 +34,5 @@ the notes of the version's GitHub Release.
 
 - A refused password stops the automatic logins until the configuration changes, so the operator does not lock the account; the password is never logged.
 
-[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/commits/main
+[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/releases/tag/v1.1.0

@@ -1,6 +1,6 @@
 {
   "name": "gladys-suivi-forfait-mobile-free-orange-sfr-bouygues",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant integration: mobile plan data left and out-of-plan charges (Free, Orange, SFR, Bouygues).",
   "type": "module",

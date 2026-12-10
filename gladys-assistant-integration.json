@@ -8,8 +8,8 @@
     "de": "Mobilfunktarif im Blick: Restdaten und Zusatzkosten (Free, Orange, SFR, Bouygues).",
     "es": "Siga su tarifa móvil: datos restantes y fuera de tarifa (Free, Orange, SFR, Bouygues)."
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/main/cover.png",
   "categories": ["network"],
@@ -73,7 +73,12 @@
     {
       "key": "operator",
       "type": "select",
-      "label": { "en": "Operator", "fr": "Opérateur", "de": "Anbieter", "es": "Operador" },
+      "label": {
+        "en": "Operator",
+        "fr": "Opérateur",
+        "de": "Anbieter",
+        "es": "Operador"
+      },
       "required": true,
       "default": "free",
       "options": [
@@ -88,9 +93,22 @@
         },
         {
           "value": "orange",
-          "label": { "en": "Orange", "fr": "Orange", "de": "Orange", "es": "Orange" }
+          "label": {
+            "en": "Orange",
+            "fr": "Orange",
+            "de": "Orange",
+            "es": "Orange"
+          }
         },
-        { "value": "sfr", "label": { "en": "SFR", "fr": "SFR", "de": "SFR", "es": "SFR" } },
+        {
+          "value": "sfr",
+          "label": {
+            "en": "SFR",
+            "fr": "SFR",
+            "de": "SFR",
+            "es": "SFR"
+          }
+        },
         {
           "value": "bouygues",
           "label": {
@@ -235,16 +253,50 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Leitung",
+            "es": "Línea"
+          }
         },
         {
           "key": "threshold",
           "type": "multi_select",
-          "label": { "en": "Threshold", "fr": "Seuil", "de": "Schwelle", "es": "Umbral" },
+          "label": {
+            "en": "Threshold",
+            "fr": "Seuil",
+            "de": "Schwelle",
+            "es": "Umbral"
+          },
           "options": [
-            { "value": "50", "label": { "en": "50 %", "fr": "50 %", "de": "50 %", "es": "50 %" } },
-            { "value": "75", "label": { "en": "75 %", "fr": "75 %", "de": "75 %", "es": "75 %" } },
-            { "value": "90", "label": { "en": "90 %", "fr": "90 %", "de": "90 %", "es": "90 %" } },
+            {
+              "value": "50",
+              "label": {
+                "en": "50 %",
+                "fr": "50 %",
+                "de": "50 %",
+                "es": "50 %"
+              }
+            },
+            {
+              "value": "75",
+              "label": {
+                "en": "75 %",
+                "fr": "75 %",
+                "de": "75 %",
+                "es": "75 %"
+              }
+            },
+            {
+              "value": "90",
+              "label": {
+                "en": "90 %",
+                "fr": "90 %",
+                "de": "90 %",
+                "es": "90 %"
+              }
+            },
             {
               "value": "100",
               "label": {
@@ -261,7 +313,12 @@
         {
           "key": "threshold",
           "type": "string",
-          "label": { "en": "Threshold", "fr": "Seuil", "de": "Schwelle", "es": "Umbral" }
+          "label": {
+            "en": "Threshold",
+            "fr": "Seuil",
+            "de": "Schwelle",
+            "es": "Umbral"
+          }
         },
         {
           "key": "used_percent",
@@ -314,7 +371,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Leitung",
+            "es": "Línea"
+          }
         }
       ],
       "variables": [
@@ -359,7 +421,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Leitung",
+            "es": "Línea"
+          }
         }
       ],
       "variables": [
@@ -394,12 +461,22 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Line", "fr": "Ligne", "de": "Leitung", "es": "Línea" }
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Leitung",
+            "es": "Línea"
+          }
         },
         {
           "key": "reason",
           "type": "multi_select",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" },
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          },
           "options": [
             {
               "value": "login_refused",
@@ -412,7 +489,12 @@
             },
             {
               "value": "captcha",
-              "label": { "en": "Captcha", "fr": "Captcha", "de": "Captcha", "es": "Captcha" }
+              "label": {
+                "en": "Captcha",
+                "fr": "Captcha",
+                "de": "Captcha",
+                "es": "Captcha"
+              }
             },
             {
               "value": "two_factor",
@@ -457,7 +539,12 @@
         {
           "key": "reason",
           "type": "string",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
