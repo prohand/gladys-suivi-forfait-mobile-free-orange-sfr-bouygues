@@ -99,15 +99,6 @@ test('SFR: a CAS login refused with a captcha on the page is a captcha', async (
   await rejectsWith(fetchUsage(config('sfr'), { fetchImpl: fakeFetch }), ERROR_CODES.CAPTCHA);
 });
 
-test('Bouygues Telecom: not supported yet, and the password is never sent', async () => {
-  const fakeFetch = createFakeFetch({});
-  await rejectsWith(
-    fetchUsage(config('bouygues'), { fetchImpl: fakeFetch }),
-    ERROR_CODES.UNSUPPORTED_LOGIN,
-  );
-  assert.equal(fakeFetch.calls.length, 0, 'no request to the operator');
-});
-
 test('a JavaScript-only login page is not supported', async () => {
   const fakeFetch = createFakeFetch({
     [`GET ${FREE_USAGE}`]: () => ({

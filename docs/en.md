@@ -2,16 +2,16 @@
 
 Follow your mobile plan in Gladys: data used and left, out-of-plan charges, days before renewal. The integration signs in to your operator's customer area (Free Mobile, Orange, SFR, Bouygues Telecom) the way your browser does, then reads the usage page.
 
-> **Unofficial.** No operator publishes an API for these figures. When the operator changes its page, adds a captcha or asks for a confirmation code by SMS, the reading stops and Gladys shows why.
+> **Unofficial.** No operator publishes an API for these figures. When the operator changes its page, adds a captcha or asks for a confirmation code (except the Bouygues Telecom SMS code, see below), the reading stops and Gladys shows why.
 
 ## Operators
 
-| Operator         | Login                      | Status                                         |
-| ---------------- | -------------------------- | ---------------------------------------------- |
-| Free Mobile      | customer area form         | supported                                      |
-| SFR              | SFR login form (CAS)       | supported, except when SFR asks for a captcha  |
-| Orange           | login.orange.fr login API  | experimental: the usage page may be unreadable |
-| Bouygues Telecom | JavaScript-only login page | not supported yet: the integration says so     |
+| Operator         | Login                                                  | Status                                         |
+| ---------------- | ------------------------------------------------------ | ---------------------------------------------- |
+| Free Mobile      | customer area form                                     | supported                                      |
+| SFR              | SFR login form (CAS)                                   | supported, except when SFR asks for a captcha  |
+| Orange           | login.orange.fr login API                              | experimental: the usage page may be unreadable |
+| Bouygues Telecom | customer area OAuth login, SMS code on the first login | experimental: supported                        |
 
 These logins were written from the operators' public login pages, without a real account to try them on: your feedback (success or error message) is welcome in the issues.
 
@@ -28,12 +28,23 @@ In the **Configuration** tab of the integration:
 - **Operator**: Free Mobile, Orange, SFR or Bouygues Telecom.
 - **Phone number**: the line to follow (`06 12 34 56 78`, `+33 6…`). It identifies the line in Gladys: a new password or a new operator keeps the same device and its history.
 - **Login** and **password** of the customer area (Free Mobile: the 8-digit login).
+- **SMS code (Bouygues Telecom)**: leave empty at first. See below.
 - **Line name** (optional): the device name, by default the operator and the number.
 - **Refresh interval**: in minutes, 60 by default, 15 at least. Each reading is a login to the customer area: operators lock accounts that sign in too often.
 
 Save: the integration reads the line at once. The **Test the connection** button shows the figures read, or why it failed.
 
-To protect your account, a refused password stops the automatic readings until the configuration changes again. A network error is retried at the next refresh, never every minute.
+To protect your account, a refused password or an awaited SMS code stops the automatic readings until the configuration changes again. A network error is retried at the next refresh, never every minute.
+
+### Bouygues Telecom: the SMS code
+
+On the first login, Bouygues Telecom sends a code by SMS. The integration then shows "Type the code received by SMS".
+
+1. Type the code in the **SMS code** field, then save (within 10 minutes).
+2. The integration completes the login and reads the line.
+3. Bouygues then trusts the integration as a device: the next readings need no new SMS.
+
+If Bouygues asks for a code again later, do the same with the new code. Code expired: save the configuration again to receive another one.
 
 ## Device
 
@@ -52,7 +63,7 @@ In the **Discovery** tab, add the line. Its features, all kept in history:
 - **Data usage threshold reached**: the line used 50, 75, 90 or 100 % of its allowance. Filter by threshold; variables: threshold, percentage, data used and left.
 - **New out-of-plan charges**: the out-of-plan amount went up. Variables: total and increase in €.
 - **Plan renewed**: a new period starts, the counter goes back to zero. Variable: data allowance.
-- **Usage update failed**: the customer area could not be read. Filter by reason (login refused, captcha, confirmation code, login page not supported, usage page unreadable, website unreachable).
+- **Usage update failed**: the customer area could not be read. Filter by reason (login refused, captcha, confirmation code, SMS code to type, login page not supported, usage page unreadable, website unreachable).
 
 The triggers compare each automatic reading with the previous one: one event per threshold crossed, none when the integration restarts.
 
@@ -64,7 +75,7 @@ The triggers compare each automatic reading with the previous one: one event per
 
 ## Privacy
 
-The password stays in the Gladys configuration and is only sent to your operator's website, over HTTPS. It never appears in the logs. Nothing is written to disk.
+The password stays in the Gladys configuration and is only sent to your operator's website, over HTTPS. It never appears in the logs. For Bouygues Telecom only, the session cookies are kept in the integration's `/data` volume (readable by it alone), to avoid an SMS on every reading. The password and the login are never written there.
 
 ## Help
 

@@ -162,6 +162,21 @@ test('a refused password stops the automatic reads until the config changes', as
   assert.equal(gladys.fake.connectionStatus.connected, true);
 });
 
+test('a login waiting for an SMS code is not retried until the code is typed', async () => {
+  const { gladys, reads, tick } = await start([
+    new UsageError(ERROR_CODES.SMS_CODE_NEEDED),
+    { dataUsedGb: 3 },
+  ]);
+  tick(24 * 60 * MINUTE);
+  await gladys.fake.poll(DEVICE);
+  assert.equal(reads.length, 1, 'no new login, so no new SMS');
+
+  await gladys.fake.configUpdated({ ...USER_CONFIG, sms_code: '123456' });
+  assert.equal(reads.length, 2, 'the typed code is used at once');
+  assert.equal(reads[1].sms_code, '123456');
+  assert.equal(gladys.fake.connectionStatus.connected, true);
+});
+
 test('a reconnection to Gladys does not log in to the operator again', async () => {
   const { gladys, reads } = await start([{ dataUsedGb: 1 }, { dataUsedGb: 2 }]);
   await gladys.disconnect();

@@ -11,6 +11,7 @@ export const ERROR_CODES = {
   LOGIN_REFUSED: 'login_refused',
   CAPTCHA: 'captcha',
   TWO_FACTOR: 'two_factor',
+  SMS_CODE_NEEDED: 'sms_code_needed',
   UNSUPPORTED_LOGIN: 'unsupported_login',
   PARSE_FAILED: 'parse_failed',
   NETWORK: 'network',
@@ -40,6 +41,12 @@ export const ERROR_MESSAGES = {
     fr: "L'opérateur demande un code de confirmation (double authentification), non pris en charge.",
     de: 'Der Anbieter verlangt einen Bestätigungscode (Zwei-Faktor), nicht unterstützt.',
     es: 'El operador pide un código de confirmación (doble factor), no compatible.',
+  },
+  [ERROR_CODES.SMS_CODE_NEEDED]: {
+    en: 'Type the code received by SMS in the "SMS code" field, then save. Expired? Save again later for a new one.',
+    fr: 'Tapez le code reçu par SMS dans le champ « Code SMS », puis enregistrez. Expiré ? Réenregistrez plus tard pour en recevoir un autre.',
+    de: 'Geben Sie den per SMS erhaltenen Code im Feld „SMS-Code" ein und speichern Sie. Abgelaufen? Später erneut speichern.',
+    es: 'Escriba el código recibido por SMS en el campo «Código SMS» y guarde. ¿Caducado? Guarde más tarde para recibir otro.',
   },
   [ERROR_CODES.UNSUPPORTED_LOGIN]: {
     en: "This integration cannot sign in to this operator's site (login not supported or changed).",

@@ -10,9 +10,16 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- Bouygues Telecom: the refresh now stops before contacting the operator (the password is no longer sent for a login that cannot succeed), and the error no longer claims the login page changed: Bouygues Telecom is still not supported.
+- Bouygues Telecom support (experimental): sign-in through the customer area's OAuth login, then the usage is read from its JSON API (data used and allowance, out-of-plan charges, renewal date). The line is picked by its number on the account.
+- "SMS code" configuration field: Bouygues Telecom sends a code by SMS on the first login; type it there and save. The session cookies are then kept under `/data` (never the password), so the next readings need no new SMS.
+- "SMS code to type" reason for the "Usage update failed" trigger.
+
+### Changed
+
+- A login waiting for a code (SMS or confirmation code) stops the automatic readings until the configuration is saved again, so that no SMS is sent at every refresh.
+- The "login not supported" message no longer claims the operator's page changed.
 
 ## [1.1.0] - 2026-12-10
 

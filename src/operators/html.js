@@ -95,6 +95,31 @@ export function findLoginForm(html, pageUrl) {
 }
 
 /**
+ * The first POST form of a page, whatever its inputs: its action and the
+ * hidden inputs to send back. For login pages whose fields are filled by a
+ * script before the submit (Bouygues Telecom). `null` when there is none.
+ * @param {string} html
+ * @param {string} pageUrl
+ */
+export function findPostForm(html, pageUrl) {
+  for (const match of html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/gi)) {
+    const form = parseAttributes(match[0].slice(0, match[0].indexOf('>') + 1));
+    if ((form.method || 'get').toLowerCase() !== 'post') {
+      continue;
+    }
+    const hidden = {};
+    for (const input of match[1].matchAll(/<input\b[^>]*>/gi)) {
+      const { type = '', name, value = '' } = parseAttributes(input[0]);
+      if (name && type.toLowerCase() === 'hidden' && !(name in hidden)) {
+        hidden[name] = value;
+      }
+    }
+    return { action: new URL(form.action || pageUrl, pageUrl).toString(), hidden };
+  }
+  return null;
+}
+
+/**
  * Visible text of a page, on one line: scripts, styles and tags removed,
  * entities decoded, blanks collapsed.
  * @param {string} html

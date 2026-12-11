@@ -8,7 +8,7 @@ Follows a French mobile line in Gladys: data used and left, out-of-plan charges 
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
-> Status: first version. Free Mobile and SFR logins follow their public login forms, Orange its login API (experimental), Bouygues Telecom is not supported yet; none could be tried on a real account yet. Follow the progress in the [issues](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues).
+> Status: first version. Free Mobile and SFR logins follow their public login forms, Orange its login API (experimental), Bouygues Telecom its OAuth login with an SMS code on the first login (experimental, written from a capture of a real login); the others could not be tried on a real account yet. Follow the progress in the [issues](https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/issues).
 
 ## Install
 

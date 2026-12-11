@@ -17,6 +17,8 @@ export const DEFAULT_CONFIG = {
   phone_number: '',
   login: '',
   password: '',
+  // Bouygues Telecom: the code received by SMS on the first login.
+  sms_code: '',
   line_name: '',
   // Minutes between two reads of the customer area. Each read is a full
   // login: keep it slow, operators lock accounts that log in too often.
@@ -68,6 +70,7 @@ export function normalizeConfig(raw = {}) {
     login: trimmed(raw.login),
     // A password is kept as typed: leading spaces may be part of it.
     password: typeof raw.password === 'string' ? raw.password : '',
+    sms_code: String(raw.sms_code ?? '').replace(/\D/g, ''),
     line_name: trimmed(raw.line_name),
     refresh_interval: Number.isFinite(interval)
       ? Math.min(MAX_REFRESH_INTERVAL, Math.max(MIN_REFRESH_INTERVAL, interval))

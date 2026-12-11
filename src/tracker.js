@@ -8,7 +8,8 @@
 //   - the automatic reads keep to the refresh interval, failed or not: a
 //     failing login is never retried every minute;
 //   - a refused password stops the automatic reads until the config changes:
-//     operators lock an account after a few wrong passwords;
+//     operators lock an account after a few wrong passwords; so does a login
+//     waiting for an SMS code (each new login would send another SMS);
 //   - scene events come from the automatic reads only, never from a read a
 //     scene action asked for (a scene bound to the event would loop).
 // -----------------------------------------------------------------------------
@@ -129,7 +130,13 @@ export class UsageTracker {
       const error = toUsageError(err);
       const firstFailure = this.lastError === null;
       this.lastError = error;
-      if (error.code === ERROR_CODES.LOGIN_REFUSED) {
+      // A refused password, or a login waiting for a code the user must
+      // type: retrying alone would lock the account or send SMS after SMS.
+      if (
+        [ERROR_CODES.LOGIN_REFUSED, ERROR_CODES.SMS_CODE_NEEDED, ERROR_CODES.TWO_FACTOR].includes(
+          error.code,
+        )
+      ) {
         this.loginBlocked = true;
       }
       logger.warn(`Usage refresh failed: ${error.message}`);

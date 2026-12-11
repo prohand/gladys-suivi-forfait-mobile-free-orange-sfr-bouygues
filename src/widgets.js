@@ -50,6 +50,12 @@ const SHORT_ERRORS = {
     de: 'Bestätigungscode verlangt',
     es: 'Se pide un código',
   },
+  [ERROR_CODES.SMS_CODE_NEEDED]: {
+    en: 'SMS code to type',
+    fr: 'Code SMS à saisir',
+    de: 'SMS-Code eingeben',
+    es: 'Código SMS pendiente',
+  },
   [ERROR_CODES.UNSUPPORTED_LOGIN]: {
     en: 'Login page not supported',
     fr: 'Page de connexion non gérée',

@@ -26,10 +26,10 @@
         "es": "Su área de cliente"
       },
       "description": {
-        "en": "The integration signs in to your operator's customer area like your browser does, and reads the usage page. Unofficial: use the login and password of that customer area. A captcha or a confirmation code sent by SMS blocks the automatic login.",
-        "fr": "L'intégration se connecte à l'espace client de votre opérateur comme votre navigateur, et lit la page de consommation. Non officiel : utilisez l'identifiant et le mot de passe de cet espace client. Un captcha ou un code de confirmation envoyé par SMS bloque la connexion automatique.",
-        "de": "Die Integration meldet sich wie Ihr Browser im Kundenkonto Ihres Anbieters an und liest die Verbrauchsseite. Inoffiziell: Verwenden Sie Kennung und Passwort dieses Kundenkontos. Ein Captcha oder ein per SMS gesendeter Bestätigungscode blockiert die automatische Anmeldung.",
-        "es": "La integración inicia sesión en el área de cliente de su operador como su navegador y lee la página de consumo. No oficial: use el usuario y la contraseña de esa área de cliente. Un captcha o un código de confirmación enviado por SMS bloquea el inicio de sesión automático."
+        "en": "The integration signs in to your operator's customer area like your browser does, and reads the usage page. Unofficial: use the login and password of that customer area. A captcha blocks the automatic login. Bouygues Telecom sends a code by SMS on the first login: type it in the SMS code field.",
+        "fr": "L'intégration se connecte à l'espace client de votre opérateur comme votre navigateur, et lit la page de consommation. Non officiel : utilisez l'identifiant et le mot de passe de cet espace client. Un captcha bloque la connexion automatique. Bouygues Telecom envoie un code par SMS à la première connexion : tapez-le dans le champ Code SMS.",
+        "de": "Die Integration meldet sich wie Ihr Browser im Kundenkonto Ihres Anbieters an und liest die Verbrauchsseite. Inoffiziell: Verwenden Sie Kennung und Passwort dieses Kundenkontos. Ein Captcha blockiert die automatische Anmeldung. Bouygues Telecom sendet bei der ersten Anmeldung einen Code per SMS: im Feld SMS-Code eingeben.",
+        "es": "La integración inicia sesión en el área de cliente de su operador como su navegador y lee la página de consumo. No oficial: use el usuario y la contraseña de esa área de cliente. Un captcha bloquea el inicio de sesión automático. Bouygues Telecom envía un código por SMS en el primer inicio: escríbalo en el campo Código SMS."
       },
       "links": [
         {
@@ -176,6 +176,29 @@
         "es": "Contraseña del área de cliente"
       },
       "required": true
+    },
+    {
+      "key": "sms_code",
+      "type": "string",
+      "label": {
+        "en": "SMS code (Bouygues Telecom)",
+        "fr": "Code SMS (Bouygues Telecom)",
+        "de": "SMS-Code (Bouygues Telecom)",
+        "es": "Código SMS (Bouygues Telecom)"
+      },
+      "description": {
+        "en": "Bouygues Telecom only: on the first login, a code is sent to you by SMS. Type it here, then save. Leave empty otherwise.",
+        "fr": "Bouygues Telecom uniquement : à la première connexion, un code vous est envoyé par SMS. Tapez-le ici, puis enregistrez. Sinon, laissez vide.",
+        "de": "Nur Bouygues Telecom: Bei der ersten Anmeldung erhalten Sie einen Code per SMS. Hier eingeben und speichern. Sonst leer lassen.",
+        "es": "Solo Bouygues Telecom: en el primer inicio de sesión recibe un código por SMS. Escríbalo aquí y guarde. Si no, déjelo vacío."
+      },
+      "placeholder": {
+        "en": "e.g. 123456",
+        "fr": "ex. 123456",
+        "de": "z. B. 123456",
+        "es": "p. ej. 123456"
+      },
+      "required": false
     },
     {
       "key": "line_name",
@@ -503,6 +526,15 @@
                 "fr": "Code de confirmation demandé",
                 "de": "Bestätigungscode verlangt",
                 "es": "Código de confirmación"
+              }
+            },
+            {
+              "value": "sms_code_needed",
+              "label": {
+                "en": "SMS code to type",
+                "fr": "Code SMS à saisir",
+                "de": "SMS-Code eingeben",
+                "es": "Código SMS pendiente"
               }
             },
             {

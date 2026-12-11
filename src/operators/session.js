@@ -55,10 +55,43 @@ export class HttpSession {
       const domain = domainAttribute
         ? domainAttribute.slice(7).replace(/^\./, '').toLowerCase()
         : new URL(url).hostname;
+      const name = pair.slice(0, index).trim();
+      // A cookie set already expired is the server deleting it (a logout).
+      const expired = attributes.some((attribute) => {
+        const [key, ...rest] = attribute.trim().split('=');
+        const value = rest.join('=');
+        if (/^max-age$/i.test(key)) {
+          return Number(value) <= 0;
+        }
+        return /^expires$/i.test(key) && Date.parse(value) < Date.now();
+      });
+      if (expired) {
+        this.cookies.get(domain)?.delete(name);
+        continue;
+      }
       if (!this.cookies.has(domain)) {
         this.cookies.set(domain, new Map());
       }
-      this.cookies.get(domain).set(pair.slice(0, index).trim(), pair.slice(index + 1).trim());
+      this.cookies.get(domain).set(name, pair.slice(index + 1).trim());
+    }
+  }
+
+  /**
+   * The cookie jar as a plain object (domain → name → value), to keep a
+   * login across restarts.
+   */
+  exportCookies() {
+    return Object.fromEntries(
+      [...this.cookies].map(([domain, jar]) => [domain, Object.fromEntries(jar)]),
+    );
+  }
+
+  /** @param {Record<string, Record<string, string>>} saved from exportCookies */
+  importCookies(saved) {
+    for (const [domain, jar] of Object.entries(saved ?? {})) {
+      if (jar && typeof jar === 'object') {
+        this.cookies.set(domain, new Map(Object.entries(jar).map(([k, v]) => [k, String(v)])));
+      }
     }
   }
 
