@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
 ### Added
 
 - Bouygues Telecom support (experimental): sign-in through the customer area's OAuth login, then the usage is read from its JSON API (data used and allowance, out-of-plan charges, renewal date). The line is picked by its number on the account.
@@ -45,5 +47,6 @@ the notes of the version's GitHub Release.
 
 - A refused password stops the automatic logins until the configuration changes, so the operator does not lock the account; the password is never logged.
 
-[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/releases/tag/v1.1.0
