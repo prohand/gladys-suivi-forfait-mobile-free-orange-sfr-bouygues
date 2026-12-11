@@ -13,6 +13,11 @@
 //     page. Free Mobile and SFR (CAS) work this way.
 //   - 'json': the login page is a JavaScript application that posts the login,
 //     then the password, to a JSON API (Orange).
+//   - 'unsupported': no driver yet (Bouygues Telecom). Its customer area is a
+//     JavaScript application signed in through OAuth, its login page (CAS) is
+//     filled by a script and may ask for a one-time code, and the usage API
+//     behind it is not public. The refresh stops before any request: the
+//     password is never sent for a login that cannot succeed.
 // -----------------------------------------------------------------------------
 
 import { ERROR_CODES, UsageError } from './errors.js';
@@ -44,7 +49,7 @@ export const OPERATORS = {
   bouygues: {
     key: 'bouygues',
     label: 'Bouygues Telecom',
-    strategy: 'form',
+    strategy: 'unsupported',
     usageUrl: 'https://www.bouyguestelecom.fr/mon-compte/suivi-conso',
   },
 };
@@ -144,6 +149,9 @@ export async function fetchUsage(config, { fetchImpl } = {}) {
     throw new UsageError(ERROR_CODES.NOT_CONFIGURED);
   }
   const operator = operatorOf(config);
+  if (operator.strategy === 'unsupported') {
+    throw new UsageError(ERROR_CODES.UNSUPPORTED_LOGIN, `${operator.key}: not supported yet`);
+  }
   const session = new HttpSession({ fetchImpl });
   const credentials = { login: config.login, password: config.password };
   return operator.strategy === 'json'

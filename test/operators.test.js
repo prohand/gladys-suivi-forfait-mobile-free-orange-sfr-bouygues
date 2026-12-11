@@ -99,14 +99,23 @@ test('SFR: a CAS login refused with a captcha on the page is a captcha', async (
   await rejectsWith(fetchUsage(config('sfr'), { fetchImpl: fakeFetch }), ERROR_CODES.CAPTCHA);
 });
 
-test('Bouygues Telecom: a JavaScript-only login page is not supported', async () => {
+test('Bouygues Telecom: not supported yet, and the password is never sent', async () => {
+  const fakeFetch = createFakeFetch({});
+  await rejectsWith(
+    fetchUsage(config('bouygues'), { fetchImpl: fakeFetch }),
+    ERROR_CODES.UNSUPPORTED_LOGIN,
+  );
+  assert.equal(fakeFetch.calls.length, 0, 'no request to the operator');
+});
+
+test('a JavaScript-only login page is not supported', async () => {
   const fakeFetch = createFakeFetch({
-    'GET https://www.bouyguestelecom.fr/mon-compte/suivi-conso': () => ({
+    [`GET ${FREE_USAGE}`]: () => ({
       body: '<html><body><div id="app"></div><script src="/app.js"></script></body></html>',
     }),
   });
   await rejectsWith(
-    fetchUsage(config('bouygues'), { fetchImpl: fakeFetch }),
+    fetchUsage(config('free'), { fetchImpl: fakeFetch }),
     ERROR_CODES.UNSUPPORTED_LOGIN,
   );
 });

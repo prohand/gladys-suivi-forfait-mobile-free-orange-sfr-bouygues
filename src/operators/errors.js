@@ -42,10 +42,10 @@ export const ERROR_MESSAGES = {
     es: 'El operador pide un código de confirmación (doble factor), no compatible.',
   },
   [ERROR_CODES.UNSUPPORTED_LOGIN]: {
-    en: "The operator's login page changed: this integration cannot sign in any more.",
-    fr: "La page de connexion de l'opérateur a changé : l'intégration ne peut plus se connecter.",
-    de: 'Die Anmeldeseite des Anbieters hat sich geändert: keine Anmeldung mehr möglich.',
-    es: 'La página de inicio de sesión del operador cambió: no se puede conectar.',
+    en: "This integration cannot sign in to this operator's site (login not supported or changed).",
+    fr: "L'intégration ne sait pas se connecter au site de cet opérateur (connexion non gérée ou modifiée).",
+    de: 'Die Integration kann sich bei diesem Anbieter nicht anmelden (nicht unterstützt oder geändert).',
+    es: 'La integración no puede conectarse a la web de este operador (acceso no compatible o cambiado).',
   },
   [ERROR_CODES.PARSE_FAILED]: {
     en: 'Logged in, but the usage page could not be read (its layout changed?).',

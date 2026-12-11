@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Bouygues Telecom: the refresh now stops before contacting the operator (the password is no longer sent for a login that cannot succeed), and the error no longer claims the login page changed: Bouygues Telecom is still not supported.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
