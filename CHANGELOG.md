@@ -10,6 +10,10 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+- Maintenance release, no functional change.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added
@@ -47,6 +51,7 @@ the notes of the version's GitHub Release.
 
 - A refused password stops the automatic logins until the configuration changes, so the operator does not lock the account; the password is never logged.
 
-[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/prohand/gladys-suivi-forfait-mobile-free-orange-sfr-bouygues/releases/tag/v1.1.0
